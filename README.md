@@ -32,29 +32,13 @@ python -m pip check
 └── requirements.txt
 ```
 
-## Data and pretrained models
+## Dataset
 
-The simulations originate from [Quijote](https://quijote-simulations.readthedocs.io/). Raw simulations require preprocessing into the arrays/graphs expected below; this release does not include preprocessing scripts. Prepared simulation inputs and pretrained checkpoints are **not included in this repository**, and this release does not yet provide download links for them. Full inference reproduction requires these files.
-
-Set `data.path` in each configuration to your local prepared-data directory. Expected layout:
-
-```text
-data/
-├── quijote128_z127_train_1900.npy
-├── Train_z127_128/                     # df_m_z=127_sim<ID>.npy
-├── halo_graphs_mass_velocity_k8/       # sim<ID:04d>.pt
-├── halo_LH_CIC_5ch/                    # halo_lh_5ch_<ID:04d>.npy
-├── halo_LH_CIC_1ch_2000/               # Observation grid for 2D display
-└── Fiducial_IC_128/                    # Fiducial truth fields
-```
+The simulations originate from [Quijote](https://quijote-simulations.readthedocs.io/).
 
 The graph inputs contain positions, log10 halo mass and three velocity components, with k=8 neighbors. Historical filenames containing `5feature` are retained; the graph attributes are one scalar plus three velocity components, with positions stored separately. CIC conditioning has five grid channels. Fiducial evaluations additionally require the corresponding sampled Fiducial reconstructions.
 
-Training IDs are 0–1709, validation IDs 1710–1899, and held-out LH test IDs 1900–1999. The main LH evaluation uses 10 reconstructions per observation; Fiducial diagnostics use 100 reconstructions for each of IDs 0–9.
-
 ## Training and sampling
-
-The released configurations default to **100 epochs**. This is a runnable default, not a statement that all published checkpoints were selected at epoch 100. Paper checkpoints were selected by lowest validation loss; exact reproduction requires their original training provenance and checkpoints. Batch size may need reducing to 1 on a 24 GB GPU.
 
 ```bash
 HALOFM_CONFIG="$PWD/configs/mlp.json" WANDB_MODE=disabled \
