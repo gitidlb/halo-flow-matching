@@ -14,9 +14,6 @@ conda activate halofm
 python -m pip check
 ```
 
-`environment.yml` installs both Conda and pip dependencies, including `nbodykit`. `requirements.txt` records only the pip-managed packages; it is not a standalone substitute for the Conda environment. Do not install it again after creating the environment.
-
-A fresh installation passed dependency/import checks, GPU calculation, sampling and spectral evaluation for all three models, and short training runs. Full one-epoch training checks were also performed in the earlier environment. Fiducial diagnostics and plotting were checked in the unified environment used to prepare this recipe. These checks verify execution, not independent retraining to the paper's accuracy.
 
 ## Repository structure
 
