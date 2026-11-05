@@ -24,9 +24,9 @@ python -m pip check
 ├── train/            # Training entry points for the three models
 ├── sample/           # Reconstruction sampling entry points
 ├── evaluation/       # Metrics, summary tables and statistical plots
-├── figures/          # 2D reconstructions and signed/absolute error maps
+├── figures/          # 2D reconstructions
 ├── results/
-│   ├── tables/       # Numerical reference results and plotting inputs
+│   ├── tables/       # Numerical reference results
 │   └── figures/      # Reference PDF and PNG figures
 ├── environment.yml
 └── requirements.txt
