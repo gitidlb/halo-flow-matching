@@ -40,7 +40,8 @@ The final environment passed a fresh installation, dependency/import checks and 
 
 The simulations originate from [Quijote](https://quijote-simulations.readthedocs.io/). Raw simulations can be converted with the three scripts in `preprocessing/` (see below).
 
-For the local example, place the following files in the repository:
+The three main pretrained checkpoints and example inputs for simulation 1991
+are included in the repository using Git LFS:
 
 ```text
 checkpoints/
@@ -54,19 +55,20 @@ example_data/sim1991/
 └── df_m_z=127_sim1991.npy
 ```
 
-The lightweight source archive excludes these large files. Download locations are not yet specified; the example commands require the files above to be available locally. Additional position-only checkpoints, if retained, are outside the tested three-model example and require their matching model code and configurations.
+Install Git LFS before cloning to download the checkpoints and example arrays:
 
-Set `data.path` in each configuration to your local prepared-data directory. Expected layout:
-
-```text
-data/
-├── quijote128_z127_train_1900.npy
-├── Train_z127_128/                     # df_m_z=127_sim<ID>.npy
-├── halo_graphs_mass_velocity_k8/       # sim<ID:04d>.pt
-├── halo_LH_CIC_5ch/                    # halo_lh_5ch_<ID:04d>.npy
-├── halo_LH_CIC_1ch_2000/               # Observation grid for 2D display
-└── Fiducial_IC_128/                    # Fiducial truth fields
+```bash
+git lfs install
+git clone https://github.com/gitidlb/halo-flow-matching.git
+cd halo-flow-matching
+git lfs pull
 ```
+
+Access requires GitHub authorization while the repository is private.
+The full training and test datasets are not included.
+
+Additional position-only checkpoints are provided, but their matching
+model code and configurations are outside the tested three-model example.
 
 The graph inputs contain positions, log10 halo mass and three velocity components, with k=8 neighbors. Historical filenames containing `5feature` are retained; the graph attributes are one scalar plus three velocity components, with positions stored separately. CIC conditioning has five grid channels. Fiducial evaluations additionally require the corresponding sampled Fiducial reconstructions.
 
