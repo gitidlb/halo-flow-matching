@@ -1,0 +1,25 @@
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.env
+.venv/
+data/
+logs/
+outputs/
+checkpoints/
+wandb/
+*.pth
+*.pt
+*.npy
+*.npz
+.DS_Store
+
+# Include distributed checkpoints and example inputs.
+!/checkpoints/
+!/checkpoints/**/
+!/checkpoints/**/*.pth
+!/example_data/
+!/example_data/**/
+!/example_data/**/*.pt
+!/example_data/**/*.npy
+!/example_data/**/*.json
