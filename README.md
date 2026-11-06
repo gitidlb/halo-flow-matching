@@ -109,6 +109,3 @@ The qualitative script selects simulations from each model's metadata and defaul
 
 Reference outputs are in `results/tables/` and `results/figures/`. Plotting saved summaries reproduces their visualization; independently recomputing those summaries requires the original simulation inputs and sampled reconstructions. Cosmological parameter enrichment is provided as a CSV, rather than as a released data-preparation script. Voxel and Fourier marginal diagnostics do not establish full joint posterior calibration.
 
-## Citation and contact
-
-Please cite the accompanying paper when using this code or reference results. Contact: **Giti Doolabi**, [dye7jx@virginia.edu](mailto:dye7jx@virginia.edu).
