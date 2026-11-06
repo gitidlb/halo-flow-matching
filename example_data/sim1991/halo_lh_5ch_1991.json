@@ -1,0 +1,37 @@
+{
+  "sim_id": 1991,
+  "input_dir": "/scratch/dye7jx/Dataset/LatinHypercube_Halos",
+  "shape": [
+    5,
+    128,
+    128,
+    128
+  ],
+  "channels": [
+    "count_overdensity",
+    "mass_overdensity",
+    "mean_vx",
+    "mean_vy",
+    "mean_vz"
+  ],
+  "assignment": "CIC",
+  "grid": 128,
+  "snapnum": 4,
+  "box_size_Mpc_h": 1000.0,
+  "redshift": 0.0,
+  "mass_cut_Msun_h": 13200000000000.0,
+  "n_post_mass_cut": 490274,
+  "n_used": 490274,
+  "target_n_halos": null,
+  "thinning_seed": 2033,
+  "apply_rsd": true,
+  "rsd_axis": 2,
+  "hubble": 100.0,
+  "velocity_weighting": "count",
+  "velocity_definition": "GroupVel * (1 + redshift)",
+  "velocity_scaled": true,
+  "velocity_scale_km_s": 1000.0,
+  "empty_cell_velocity": 0.0,
+  "mean_count_before_normalization": 0.23378086092953956,
+  "mean_mass_before_normalization": 16066669837431.139
+}
