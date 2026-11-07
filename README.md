@@ -112,5 +112,5 @@ by University of Virginia Research Computing.
 <p>
   <img src="logo/nsf-logo.png" alt="National Science Foundation" height="80">
   &nbsp;&nbsp;
-  <img src="assets/uva-logo.png" alt="University of Virginia" height="80">
+  <img src="logo/uva-logo.png" alt="University of Virginia" height="80">
 </p>
