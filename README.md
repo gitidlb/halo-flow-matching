@@ -103,6 +103,14 @@ Use `--help` for script arguments.
 
 
 
-## Citation and contact
+## Acknowledgments
 
-Please cite the accompanying paper when using this code or reference results. Contact: **Giti Doolabi**, [dye7jx@virginia.edu](mailto:dye7jx@virginia.edu).
+This research was supported by the National Science Foundation
+under Award No. 2346173. Computational resources were provided
+by University of Virginia Research Computing.
+
+<p>
+  <img src="logo/nsf-logo.png" alt="National Science Foundation" height="80">
+  &nbsp;&nbsp;
+  <img src="assets/uva-logo.png" alt="University of Virginia" height="80">
+</p>
