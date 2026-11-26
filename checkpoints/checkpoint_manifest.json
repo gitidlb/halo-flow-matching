@@ -1,0 +1,65 @@
+[
+  {
+    "path": "checkpoints/cic/checkpoint_130.pth",
+    "selection": "selected_epoch_130",
+    "source_relative_to_training_logs": "CFM-CIC-halo5ch_batch2/checkpoints_halo5ch_CIC_CFM_90%train_10%val_1900samples/checkpoint_130.pth",
+    "size_bytes": 86431914,
+    "sha256": "ae66f5ee71acb2d225c8cb3d909631e1ee50759bdcdbd646f485de3c70489e4f"
+  },
+  {
+    "path": "checkpoints/mlp/checkpoint_best.pth",
+    "selection": "best_validation",
+    "source_relative_to_training_logs": "CFM-MLP-halo5ch/checkpoints_mlp_5feature/checkpoint_best.pth",
+    "size_bytes": 86834912,
+    "sha256": "a7769710e3da933cc265dccdb1bbcd7d0bea7881b78216b7a2f0e45a8c0d77e5"
+  },
+  {
+    "path": "checkpoints/gnn/checkpoint_best.pth",
+    "selection": "best_validation",
+    "source_relative_to_training_logs": "CFM-GNN-halo5ch/checkpoints_gnn_5feature/checkpoint_best.pth",
+    "size_bytes": 89254288,
+    "sha256": "27e903b36d069a7b00b08eabfbcfffef9e38f680f94913bc964b3d357700b5cc"
+  },
+  {
+    "path": "checkpoints/cic_position_only/checkpoint_best.pth",
+    "selection": "best_validation_batch2",
+    "source_relative_to_training_logs": "CFM-CIC-halo1ch_batch2/checkpoints_halo1ch_CIC_CFM_90%train_10%val_1900samples/checkpoint_best.pth",
+    "size_bytes": 86365376,
+    "sha256": "cfb5620d4ac7c5070c49ca56f63b6a81841e4b28db1e2242ad96cd2685c47025"
+  },
+  {
+    "path": "checkpoints/mlp_position_only/checkpoint_best.pth",
+    "selection": "best_validation_nologcount",
+    "source_relative_to_training_logs": "MLP_CFM_1900_h1ch_batch2_nologcount/checkpoints_mlp_1feature_nologcount/checkpoint_best.pth",
+    "size_bytes": 86829088,
+    "sha256": "d7882ba761f50519009940b9cd0fe3de95a4a97cd0bfab96ef51d2a22f1c7d1c"
+  },
+  {
+    "path": "checkpoints/gnn_position_only/checkpoint_best.pth",
+    "selection": "best_validation_nologcount_distance_messages",
+    "source_relative_to_training_logs": "CFM-GNN-halo1ch-nologcount/checkpoints_gnn_1feature_nologcount/checkpoint_best.pth",
+    "size_bytes": 89229008,
+    "sha256": "5d96b52c4fbea74cbfc66fe7bfd7e5b97fae31198393a9b3a20bcd6a533189b1"
+  },
+  {
+    "path": "checkpoints/cic_massonly/checkpoint_140.pth",
+    "selection": "selected_epoch_140",
+    "source_relative_to_training_logs": "CFM-CIC-massonly-batch2/checkpoints_halo2ch_massonly_CIC_CFM_1900samples/checkpoint_140.pth",
+    "size_bytes": 86391018,
+    "sha256": "2d2e3fbb884d490e6c7b19313ebb57b1f42bcf4fe723bcbe6dfb06b8ef0440ba"
+  },
+  {
+    "path": "checkpoints/mlp_massonly/checkpoint_best.pth",
+    "selection": "best_validation",
+    "source_relative_to_training_logs": "CFM-MLP-massonly-batch2/checkpoints_mlp_massonly/checkpoint_best.pth",
+    "size_bytes": 86829600,
+    "sha256": "fe918551ed2e2fa6c3d48953fd2f405dcca0ed5085a24c3cdad5138d50fbe8df"
+  },
+  {
+    "path": "checkpoints/gnn_massonly/checkpoint_best.pth",
+    "selection": "best_validation",
+    "source_relative_to_training_logs": "CFM-GNN-massonly-batch2/checkpoints_gnn_massonly/checkpoint_best.pth",
+    "size_bytes": 89251088,
+    "sha256": "86c5faf3b6832f62fe9669685247d3beefe2cc30cf9d77e7d5414753c912603f"
+  }
+]
