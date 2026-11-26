@@ -83,6 +83,10 @@ def parse_obs_selector(selector):
     if selector is None:
         return None
 
+    selector = selector.strip()
+    if "," in selector:
+        return [int(item.strip()) for item in selector.split(",")]
+
     if ":" in selector:
         start_text, end_text = selector.split(":", 1)
         start_id, end_id = int(start_text), int(end_text)

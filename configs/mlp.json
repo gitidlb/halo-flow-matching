@@ -1,7 +1,7 @@
 {
   "training": {
     "batch_size": 2,
-    "n_epochs": 100,
+    "n_epochs": 300,
     "likelihood_weighting": false,
     "reduce_mean": false,
     "sde": "vesde",

@@ -1,7 +1,7 @@
 {
   "training": {
     "batch_size": 2,
-    "n_epochs": 100,
+    "n_epochs": 300,
     "num_workers": 0,
     "amp_dtype": "float16",
     "likelihood_weighting": false,
@@ -46,7 +46,7 @@
     "embedding_type": "fourier",
     "sampling_eps": 1e-05,
     "T": 1.0,
-    "workdir": "./logs/CFM-CIC-halo5ch",
+    "workdir": "./logs/CFM-CIC-halo5ch_batch2",
     "ema_rate": 0.999,
     "normalization": "GroupNorm",
     "nonlinearity": "swish",
