@@ -125,7 +125,7 @@ def main():
         "ytick.labelsize": 10,
     })
 
-    fig, ax = plt.subplots(figsize=(6.6, 4.6))
+    fig, ax = plt.subplots(figsize=(7.0, 4.5))
 
     colors = {
         "MLP": "#E69F00",
@@ -187,10 +187,10 @@ def main():
     ax.legend(frameon=False)
 
     fig.subplots_adjust(
-    left=0.16,
-    right=0.98,
-    bottom=0.20,
-    top=0.90,
+        left=0.16,
+        right=0.98,
+        bottom=0.20,
+        top=0.90,
     )
 
     for extension in ("pdf", "png"):

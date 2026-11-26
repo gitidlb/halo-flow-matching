@@ -184,7 +184,7 @@ def plot_metric(
 ):
     """Save a single metric plot in PDF and PNG formats."""
 
-    fig, ax = plt.subplots(figsize=(6.6, 4.6))
+    fig, ax = plt.subplots(figsize=(5, 4))
 
     for model in MODELS:
         result = model_results[model]
@@ -256,10 +256,10 @@ def plot_metric(
     ax.legend(frameon=False)
 
     fig.subplots_adjust(
-    left=0.16,
-    right=0.98,
-    bottom=0.20,
-    top=0.90,
+        left=0.17,
+        right=0.97,
+        bottom=0.18,
+        top=0.90,
     )
 
     for extension in ("pdf", "png"):
