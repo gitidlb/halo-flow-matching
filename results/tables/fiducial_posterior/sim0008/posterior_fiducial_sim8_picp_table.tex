@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lcccc}
+\toprule
+Model & Posterior-mean RMSE $\downarrow$ & PICP$_{68}$ & PICP$_{95}$ & MSE/variance \\
+\midrule
+CIC-CFM & 0.469 & 0.696 & 0.955 & 0.946 \\
+MLP-CFM & 0.455 & 0.688 & 0.950 & 0.984 \\
+GNN-CFM & 0.428 & 0.682 & 0.948 & 1.006 \\
+Ideal calibration & -- & 0.683 & 0.950 & 1.000 \\
+\bottomrule
+\end{tabular}
+\caption{Posterior-reliability evaluation for a representative held-out Fiducial realization (simulation 8) using 100 conditional samples per model. PICP denotes the prediction interval coverage probability for Gaussian central 68\% and 95\% intervals.}
+\label{tab:posterior_reliability}
+\end{table}

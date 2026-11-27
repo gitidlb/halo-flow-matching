@@ -1,0 +1,15 @@
+\begin{table}[t]
+\centering\scriptsize
+\begin{tabular}{lcccc}
+\toprule
+Model & Posterior-mean RMSE & PICP$_{68}$ & PICP$_{95}$ & MSE/variance \\
+\midrule
+CIC-CFM & $0.469 \pm 0.001$ & $0.696 \pm 0.001$ & $0.955 \pm 0.001$ & $0.948 \pm 0.005$ \\
+MLP-CFM & $0.455 \pm 0.001$ & $0.688 \pm 0.001$ & $0.949 \pm 0.001$ & $0.985 \pm 0.005$ \\
+GNN-CFM & $0.428 \pm 0.001$ & $0.682 \pm 0.001$ & $0.948 \pm 0.000$ & $1.004 \pm 0.003$ \\
+Reference & -- & 0.683 & 0.950 & 1.000 \\
+\bottomrule
+\end{tabular}
+\caption{Posterior diagnostics on 10 Fiducial observations using 100 conditional reconstructions per observation and model. Values are means $\pm$ sample standard deviations across observations. Coverage uses posterior-mean $\pm1$ and $\pm1.96$ voxel-wise posterior standard deviations; Gaussian nominal coverages are shown as references. These marginal diagnostics do not establish joint posterior calibration.}
+\label{tab:posterior_multi}
+\end{table}
