@@ -86,19 +86,28 @@ python sample/<sampling_script>.py \
 
 ## Evaluation and paper results
 
-The following scripts compute the paper’s metrics and generate its figures.
-Reference tables and figures are stored in `results/`.
+The following scripts compute reconstruction metrics, evaluate predictive
+uncertainty, and generate figures. Reference tables and figures are stored
+in `results/`. Additional diagnostic scripts are also provided; not all
+diagnostics are included in the manuscript.
+
 Use `--help` for script arguments.
 
-| Result | Code | Required input |
+| Result or diagnostic | Code | Required input |
 |---|---|---|
 | Samplewise spectral metrics | `evaluation/evaluate_samplewise_spectra.py` | Reconstructions, metadata and truth |
 | Mean P(k), T(k), C(k) | `evaluation/plot_lh100_mean_spectra.py` | Spectral outputs for all three models |
-| Paired LH improvements | `evaluation/create_lh_paired_metrics.py`, `evaluation/plot_lh_paired_improvement.py` | Model summaries, then paired CSV |
+| Mean cross-correlation comparison | `evaluation/plot_lh100_mean_ck.py` | Model spectral evaluation outputs |
+| Paired LH improvements and bootstrap confidence intervals | `evaluation/create_lh_paired_metrics.py`, `evaluation/plot_lh_paired_improvement.py` | Model evaluation summaries, then paired CSV |
 | Halo abundance dependence | `evaluation/add_halo_counts_lh100.py`, `evaluation/plot_lh100_halo_abundance.py` | Paired CSV and halo graphs |
-| Cosmology dependence | `evaluation/plot_lh100_cosmology_dependence.py` | CSV with cosmological parameters |
-| Fiducial voxel uncertainty and diversity | `evaluation/evaluate_posterior_fiducial_multi.py` | Fiducial reconstructions, metadata and truth |
+| Cosmology dependence | `evaluation/plot_lh100_cosmology_dependence.py` | Paired metrics with cosmological parameters |
+| Posterior-mean reconstruction accuracy | `evaluation/evaluate_lh_posterior_mean.py` | Conditional reconstruction ensembles, metadata and truth |
+| Parallel and transverse Fourier metrics | `evaluation/evaluate_lh_fourier_wedges.py` | Reconstructions, metadata and truth |
+| Fiducial voxel uncertainty and diversity | `evaluation/evaluate_posterior_fiducial_multi.py` | Fiducial reconstruction ensembles, metadata and truth |
+| Finite-sample calibration references | `evaluation/update_fiducial_reference_table.py` | Fiducial calibration summaries |
+| Fiducial Fourier uncertainty diagnostics | `evaluation/evaluate_fourier_fiducial_multi.py` | Fiducial reconstruction ensembles, metadata and truth |
 | Fourier error and spread | `evaluation/generate_fourier_error_csv.py`, `evaluation/plot_fourier_error_spread_allk.py` | Fiducial reconstructions and truth, then CSV |
+| LH summary-rank histograms and CRPS | `evaluation/evaluate_lh_ranks_crps.py` | Conditional reconstruction ensembles, metadata and truth for all three models |
 | Qualitative 2D comparison | `figures/plot_qualitative_3models.py` | Reconstructions, metadata, truth and halo grid |
 
 
