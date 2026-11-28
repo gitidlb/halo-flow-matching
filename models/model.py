@@ -121,7 +121,7 @@ class UNet3DModel(nn.Module):
     m_idx = 0
     if self.embedding_type == 'fourier':
       # Gaussian Fourier features embeddings.
-      used_sigmas = time_cond
+      used_sigmas = time_cond.clamp_min(torch.finfo(torch.float32).eps)
       temb = modules[m_idx](torch.log(used_sigmas))
       m_idx += 1
 
