@@ -48,8 +48,6 @@ in the component ablation study (Table 4).
 | GNN–CFM | Positions and mass | `checkpoints/gnn_massonly/checkpoint_best.pth` |
 | GNN–CFM | Positions only | `checkpoints/gnn_position_only/checkpoint_best.pth` |
 
-The projected 16-channel CIC ablation is not included in this
-nine-checkpoint collection.
 
 ## Repository structure
 
