@@ -479,17 +479,33 @@ def samplewise_spectral_errors(res, grid_size, boxsize):
 
 
 def main():
-    if len(sys.argv) < 3:
-        print(
-            "Usage:\n"
-            "python evaluation/evaluate_samplewise_spectra.py "
-            "<sampling_dir> <z127_truth_dir> [output_dir]"
-        )
-        sys.exit(1)
+    import argparse
 
-    base_dir = str(sys.argv[1])
-    truth_dir = str(sys.argv[2])
-    out_dir = str(sys.argv[3]) if len(sys.argv) > 3 else os.path.join(base_dir, "evaluation_samplewise")
+    parser = argparse.ArgumentParser(
+        description="Evaluate samplewise reconstruction spectra.",
+    )
+    parser.add_argument(
+        "sampling_dir",
+        help="Directory containing posterior_bundle0.npz.",
+    )
+    parser.add_argument(
+        "truth_dir",
+        help="Directory containing the ground-truth density fields.",
+    )
+    parser.add_argument(
+        "output_dir",
+        nargs="?",
+        help="Output directory; defaults to sampling_dir/evaluation_samplewise.",
+    )
+    args = parser.parse_args()
+
+    base_dir = args.sampling_dir
+    truth_dir = args.truth_dir
+    out_dir = (
+        args.output_dir
+        if args.output_dir is not None
+        else os.path.join(base_dir, "evaluation_samplewise")
+    )
     bundle_path = os.path.join(base_dir, "posterior_bundle0.npz")
     os.makedirs(out_dir, exist_ok=True)
 
