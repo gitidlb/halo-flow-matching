@@ -81,10 +81,10 @@ elif "bsq" in graph_dir.lower() or "bsq" in out_dir.lower():
     if "manual_low_high_10" in graph_dir:
         graph_files = [os.path.join(graph_dir, f"sim{sim_id}.pt") for sim_id in obs_ids]
     else:
-        graph_files = [os.path.join(graph_dir, f"sim{sim_id:05d}.pt") for sim_id in obs_ids]
+        graph_files = [os.path.join(graph_dir, f"sim{sim_id:04d}.pt") for sim_id in obs_ids]
 
 elif "fiducial" in graph_dir.lower() or "fiducial" in out_dir.lower():
-    obs_ids = [0, 1, 2, 3, 10, 20, 30, 100, 200, 300]
+    obs_ids = list(range(10))
 
     if "processed/halo_graphs" in graph_dir:
         graph_files = [os.path.join(graph_dir, f"sim{sim_id}.pt") for sim_id in obs_ids]
@@ -311,7 +311,7 @@ def save_metadata(path, obs_ids, sampler, steps, samples_per_obs, sample_batch, 
         "ema_used": True,
         "ema_scope": "UNet only, same as old sampling code",
         "condition_noise_used": False,
-        "time_grid": "t=i/steps, t_next=min(t+dt,1.0)",
+        "time_grid": "t=(i+0.5)/steps, t_next=min(t+dt,1.0)",
     }
 
     with open(path, "w") as f:
