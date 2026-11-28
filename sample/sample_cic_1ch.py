@@ -85,7 +85,7 @@ os.makedirs(out_dir, exist_ok=True)
 
 print("Checkpoint:", checkpoint_path)
 print("Condition noise: disabled during sampling")
-print("Time grid: midpoint t=(i+0.5)/steps")
+print(('Euler: t=(i+0.5)/steps; dt=1/steps' if sampler == "euler" else 'Heun: t0=max(i/steps,float32_eps), t1=(i+1)/steps; dt=1/steps'))
 print("Found", len(halo_files), "CIC halo observations")
 
 model = UNet3DModel(config).to(DEVICE)
@@ -136,10 +136,10 @@ def euler_step(x, t, dt, cond):
 
 
 @torch.no_grad()
-def heun_step(x, t, dt, cond):
-    k1 = velocity(x, t, cond)
+def heun_step(x, t0, t1, dt, cond):
+    k1 = velocity(x, t0, cond)
     x_pred = x + dt * k1
-    k2 = velocity(x_pred, min(float(t) + dt, 1.0), cond)
+    k2 = velocity(x_pred, t1, cond)
     return x + 0.5 * dt * (k1 + k2)
 
 
@@ -150,7 +150,7 @@ def save_metadata(path):
         "checkpoint": checkpoint_path, "image_size": Nside,
         "condition_channels": 1, "model_input_channels": expected_c,
         "ema_used": True, "condition_noise_used": False,
-        "time_grid": "t=(i+0.5)/steps, t_next=min(t+dt,1.0)",
+        "time_grid": ('Euler: t=(i+0.5)/steps; dt=1/steps' if sampler == "euler" else 'Heun: t0=max(i/steps,float32_eps), t1=(i+1)/steps; dt=1/steps'),
     }
     with open(path, "w") as stream:
         json.dump(metadata, stream, indent=2)
@@ -172,7 +172,13 @@ with torch.no_grad(), ema.average_parameters():
             x = torch.randn((1, 1, Nside, Nside, Nside), device=DEVICE)
             for step in tqdm(range(steps), leave=False, desc=f"ODE steps for sim {obs_ids[obs_index]}"):
                 t = (step + 0.5) / float(steps)
-                x = euler_step(x, t, dt, condition) if sampler == "euler" else heun_step(x, t, dt, condition)
+                if sampler == "euler":
+                    x = euler_step(x, t, dt, condition)
+                else:
+                    t0 = max(step / float(steps), float(np.finfo(np.float32).eps))
+                    t1 = (step + 1) / float(steps)
+                    t = t0
+                    x = heun_step(x, t0, t1, dt, condition)
                 if not torch.isfinite(x).all():
                     raise RuntimeError(f"NaN/Inf: sim={obs_ids[obs_index]}, sample={sample_index}, step={step}, t={t}")
             samples_all[obs_index, sample_index] = x.detach().float().cpu().numpy()[0]

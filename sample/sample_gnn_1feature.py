@@ -50,7 +50,7 @@ print("Checkpoint:", ckpt_path)
 print("n_gnn_layers:", n_gnn_layers)
 print("EMA: enabled for UNet")
 print("Condition noise: disabled during sampling")
-print("Time grid: midpoint t=(i+0.5)/steps")
+print(('Euler: t=(i+0.5)/steps; dt=1/steps' if sampler == "euler" else 'Heun: t0=max(i/steps,float32_eps), t1=(i+1)/steps; dt=1/steps'))
 
 
 # ----------------- Sampling settings -----------------
@@ -301,11 +301,10 @@ def euler_step(x, t, dt, cond):
 
 
 @torch.no_grad()
-def heun_step(x, t, dt, cond):
-    k1 = v_theta(x, t, cond)
+def heun_step(x, t0, t1, dt, cond):
+    k1 = v_theta(x, t0, cond)
     x_pred = x + dt * k1
-    t_next = min(float(t) + float(dt), 1.0)
-    k2 = v_theta(x_pred, t_next, cond)
+    k2 = v_theta(x_pred, t1, cond)
     return x + 0.5 * dt * (k1 + k2)
 
 
@@ -324,7 +323,7 @@ def save_metadata(path, obs_ids, sampler, steps, samples_per_obs, sample_batch, 
         "ema_used": True,
         "ema_scope": "UNet only, same as old sampling code",
         "condition_noise_used": False,
-        "time_grid": "t=(i+0.5)/steps, t_next=min(t+dt,1.0)",
+        "time_grid": ('Euler: t=(i+0.5)/steps; dt=1/steps' if sampler == "euler" else 'Heun: t0=max(i/steps,float32_eps), t1=(i+1)/steps; dt=1/steps'),
     }
 
     with open(path, "w") as f:
@@ -377,7 +376,10 @@ with torch.no_grad(), ema.average_parameters():
                 if sampler == "euler":
                     x = euler_step(x, t, dt, cond_grid)
                 else:
-                    x = heun_step(x, t, dt, cond_grid)
+                    t0 = max(i / float(steps), float(np.finfo(np.float32).eps))
+                    t1 = (i + 1) / float(steps)
+                    t = t0
+                    x = heun_step(x, t0, t1, dt, cond_grid)
 
                 if not torch.isfinite(x).all():
                     raise RuntimeError(
