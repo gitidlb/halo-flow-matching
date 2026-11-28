@@ -59,6 +59,31 @@ and 1900–1999 for testing. The same split is used for all three models.
 | MLP–CFM | Per-halo log mass and three velocity components, with positions used for grid deposition |
 | GNN–CFM | The same halo features, with a periodic k-nearest-neighbor graph (k=8) |
 
+
+### Preprocessing options
+
+Preprocessing requires explicit halo-selection and redshift-space
+settings; the script defaults alone do not specify the paper setup.
+
+| Setting | Halo graphs (MLP/GNN) | Five-channel CIC grids |
+|---|---|---|
+| Halo mass threshold | `--mass_cut 1.32e13` | `--mass_cut 1.32e13` |
+| Enable redshift-space positions | `--apply_rsd` | `--use_redshift_space` |
+| Line-of-sight axis | `--axis 2` | `--rsd_axis 2` |
+| Graph neighbors | `--k 8` | Not applicable |
+| Grid resolution | Set by the conditioning model | `--grid 128` |
+
+For graph generation, an explicit `--mass_cut` overrides the
+particle-count selection controlled by `--min_len`.
+Redshift-space conversion is disabled unless the corresponding
+flag is supplied.
+
+The CIC-grid script additionally provides `--count_as_overdensity`,
+`--mass_as_overdensity`, and `--vel_normalize --vel_scale 1000`
+to control the count, mass, and velocity channel transformations.
+These options must match the preprocessing used for the selected
+checkpoint.
+
 ## Training and sampling
 
 The halo encoder and 3D U-Net are trained jointly using conditional
