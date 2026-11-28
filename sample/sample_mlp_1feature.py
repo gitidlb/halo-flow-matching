@@ -243,7 +243,7 @@ def build_cond_grid(graph: Data, B: int):
             dtype=torch.long,
         )
 
-    with torch.amp.autocast("cuda", dtype=torch.bfloat16):
+    with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=(DEVICE.type == "cuda")):
         cond = halo_encoder(graph)
 
     if cond.shape[1] != cond_channels:
@@ -278,7 +278,7 @@ def v_theta(x, t, cond):
             f"UNet expects {expected_c} channels, got {inp.shape[1]}"
         )
 
-    with torch.amp.autocast("cuda", dtype=torch.bfloat16):
+    with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=(DEVICE.type == "cuda")):
         return model(inp, t_vec)
 
 
