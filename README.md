@@ -16,6 +16,21 @@ conda activate halofm
 
 All dependencies are included. `requirements.txt` is for reference only.
 
+
+## Downloading pretrained checkpoints
+
+Pretrained checkpoints are stored using Git LFS.
+Install Git LFS, then run the following commands inside the cloned repository:
+
+```bash
+git lfs install
+git lfs pull
+```
+
+Use Git LFS to obtain the actual model weights. Depending on the repository's
+archive settings, a downloaded ZIP may contain small LFS pointer files
+instead of the checkpoint contents.
+
 ## Repository structure
 
 ```text
