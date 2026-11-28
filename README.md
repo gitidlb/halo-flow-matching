@@ -31,6 +31,26 @@ Use Git LFS to obtain the actual model weights. Depending on the repository's
 archive settings, a downloaded ZIP may contain small LFS pointer files
 instead of the checkpoint contents.
 
+### Pretrained checkpoints
+
+The following checkpoints correspond to the conditioning variants
+in the component ablation study (Table 4).
+
+| Method | Halo information | Checkpoint |
+|---|---|---|
+| CIC–CFM | Positions, mass and velocity | `checkpoints/cic/checkpoint_best.pth` |
+| CIC–CFM | Positions and mass | `checkpoints/cic_massonly/checkpoint_best.pth` |
+| CIC–CFM | Positions only | `checkpoints/cic_position_only/checkpoint_best.pth` |
+| MLP–CFM | Positions, mass and velocity | `checkpoints/mlp/checkpoint_best.pth` |
+| MLP–CFM | Positions and mass | `checkpoints/mlp_massonly/checkpoint_best.pth` |
+| MLP–CFM | Positions only | `checkpoints/mlp_position_only/checkpoint_best.pth` |
+| GNN–CFM | Positions, mass and velocity | `checkpoints/gnn/checkpoint_best.pth` |
+| GNN–CFM | Positions and mass | `checkpoints/gnn_massonly/checkpoint_best.pth` |
+| GNN–CFM | Positions only | `checkpoints/gnn_position_only/checkpoint_best.pth` |
+
+The projected 16-channel CIC ablation is not included in this
+nine-checkpoint collection.
+
 ## Repository structure
 
 ```text
