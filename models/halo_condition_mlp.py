@@ -68,6 +68,8 @@ class EGNNLayer(nn.Module):
                 r2 = r * r
             else:
                 rel = pos[dst] - pos[src]
+                # Positions are normalized by the periodic box size.
+                rel = (rel + 0.5) % 1.0 - 0.5
                 r2 = (rel * rel).sum(dim=-1, keepdim=True).to(current_dtype)
 
             m_in = torch.cat([hs, hd, r2], dim=-1)

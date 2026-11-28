@@ -37,6 +37,20 @@ class EGNNLayer(nn.Module):
         self.norm = nn.LayerNorm(self.hidden_dim)
 
     def forward(self, h, pos, edge_index, edge_attr=None):
+        if self.edge_dim > 0:
+            if (
+                edge_attr is None
+                or edge_attr.ndim != 2
+                or edge_attr.shape[0] != edge_index.shape[1]
+                or edge_attr.shape[1] != self.edge_dim
+                or edge_attr.shape[1] < 4
+            ):
+                raise ValueError(
+                    "EGNNLayer requires edge_attr with one row per edge "
+                    "and the configured number of columns "
+                    "(4 for the released GNN: dx, dy, dz, r)."
+                )
+
         src_all, dst_all = edge_index[0], edge_index[1]
         N, E = int(h.size(0)), int(src_all.numel())
         
@@ -59,6 +73,8 @@ class EGNNLayer(nn.Module):
                 ea = edge_attr[s:e].to(current_dtype) if (self.edge_dim > 0) else None
             else:
                 rel = pos[dst] - pos[src]
+                # Positions are normalized by the periodic box size.
+                rel = (rel + 0.5) % 1.0 - 0.5
                 r2 = (rel * rel).sum(dim=-1, keepdim=True).to(current_dtype)
                 ea = None
 
