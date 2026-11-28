@@ -60,30 +60,34 @@ and 1900–1999 for testing. The same split is used for all three models.
 | GNN–CFM | The same halo features, with a periodic k-nearest-neighbor graph (k=8) |
 
 
-### Preprocessing options
+### Preprocessing settings
 
-Preprocessing requires explicit halo-selection and redshift-space
-settings; the script defaults alone do not specify the paper setup.
+Both representations use halos with mass
+M ≥ 1.32 × 10¹³ h⁻¹ M☉ and redshift-space positions along axis 2
+at z=0, in a 1000 h⁻¹ Mpc periodic box.
 
-| Setting | Halo graphs (MLP/GNN) | Five-channel CIC grids |
-|---|---|---|
-| Halo mass threshold | `--mass_cut 1.32e13` | `--mass_cut 1.32e13` |
-| Enable redshift-space positions | `--apply_rsd` | `--use_redshift_space` |
-| Line-of-sight axis | `--axis 2` | `--rsd_axis 2` |
-| Graph neighbors | `--k 8` | Not applicable |
-| Grid resolution | Set by the conditioning model | `--grid 128` |
+For halo graphs (`preprocessing/generate_halo_graph_5feature.py`),
+specify:
+`--mass_cut 1.32e13 --apply_rsd --axis 2 --k 8`.
+An explicit `--mass_cut` overrides the particle-count selection
+controlled by `--min_len`. Node attributes are log10 halo mass
+in h⁻¹ M☉ and the three GroupVel components. Graph edges use
+periodic minimum-image geometry.
 
-For graph generation, an explicit `--mass_cut` overrides the
-particle-count selection controlled by `--min_len`.
-Redshift-space conversion is disabled unless the corresponding
-flag is supplied.
+For five-channel CIC grids
+(`preprocessing/generate_halo_grid_5feature.py`), specify:
+`--mass_cut 1.32e13 --use_redshift_space --rsd_axis 2 --grid 128
+--count_as_overdensity --mass_as_overdensity
+--vel_weight_mode count --vel_normalize --vel_scale 1000`.
 
-The CIC-grid script additionally provides `--count_as_overdensity`,
-`--mass_as_overdensity`, and `--vel_normalize --vel_scale 1000`
-to control the count, mass, and velocity channel transformations.
-These options must match the preprocessing used for the selected
-checkpoint.
+The CIC channels are count overdensity, mass overdensity, and
+three count-weighted mean velocity components divided by
+1000 km s⁻¹. Empty-cell velocities are set to zero.
+Graph velocity attributes retain the GroupVel values without
+this CIC velocity scaling.
 
+Redshift-space conversion is disabled by default in both
+preprocessing scripts and must be enabled explicitly.
 ## Training and sampling
 
 The halo encoder and 3D U-Net are trained jointly using conditional
