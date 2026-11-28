@@ -153,7 +153,35 @@ uncertainty, and generate figures. Reference tables and figures are stored
 in `results/`. Additional diagnostic scripts are also provided; not all
 diagnostics are included in the manuscript.
 
-Use `--help` for script arguments.
+### Running evaluation scripts
+
+Run evaluation scripts directly from the repository root,
+with the project dependencies installed. All scripts support `--help`:
+
+```bash
+python evaluation/<script_name>.py --help
+```
+
+Most scripts use named arguments. The samplewise spectral
+evaluator retains its positional interface:
+
+```bash
+python evaluation/evaluate_samplewise_spectra.py \
+  <sampling_dir> <truth_dir> [output_dir]
+```
+
+If `output_dir` is omitted, results are saved to
+`<sampling_dir>/evaluation_samplewise`.
+
+`evaluate_lh_posterior_mean.py`, `evaluate_lh_fourier_wedges.py`,
+and `evaluate_lh_ranks_crps.py` import a sibling module.
+Run them directly using `python evaluation/<script_name>.py`
+rather than `python -m evaluation.<script_name>`.
+
+Relative input and output paths are resolved from the current
+working directory.
+
+### Evaluation scripts
 
 | Result or diagnostic | Code | Required input |
 |---|---|---|
