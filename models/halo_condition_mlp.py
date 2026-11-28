@@ -261,6 +261,9 @@ class HaloConditionEncoder(nn.Module):
         )
 
     def forward(self, data):
+        if data.pos.size(0) == 0:
+            raise ValueError("HaloConditionEncoder requires at least one halo.")
+
         if not hasattr(data, "batch") or data.batch is None:
             data.batch = torch.zeros(
                 data.pos.size(0), device=data.pos.device, dtype=torch.long
