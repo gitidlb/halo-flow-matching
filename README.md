@@ -198,7 +198,6 @@ working directory.
 | Finite-sample calibration references | `evaluation/update_fiducial_reference_table.py` | Fiducial calibration summaries |
 | Fiducial Fourier uncertainty diagnostics | `evaluation/evaluate_fourier_fiducial_multi.py` | Fiducial reconstruction ensembles, metadata and truth |
 | Fourier error and spread | `evaluation/generate_fourier_error_csv.py`, `evaluation/plot_fourier_error_spread_allk.py` | Fiducial reconstructions and truth, then CSV |
-| LH summary-rank histograms and CRPS | `evaluation/evaluate_lh_ranks_crps.py` | Conditional reconstruction ensembles, metadata and truth for all three models |
 | Qualitative 2D comparison | `figures/plot_qualitative_3models.py` | Reconstructions, metadata, truth and halo grid |
 
 
