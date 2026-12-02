@@ -18,13 +18,15 @@ import torch.amp
 from torch_geometric.data import Data
 from torch_geometric.loader import DataLoader as PyGDataLoader
 
-import sys as _sys
-from pathlib import Path as _Path
-_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from pathlib import Path
+import sys
+import json
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from models.utils import get_config
 from models.model import UNet3DModel
-from models.halo_condition_mlp import HaloConditionEncoder
+from models.halo_condition_gnn import HaloConditionEncoder
 
 torch.backends.cudnn.benchmark = True
 
@@ -45,7 +47,7 @@ def parse_args():
     )
     parser.add_argument(
         "--run-tag",
-        default="gnn_1feature_nologcount",
+        default="gnn_positiononly_matched",
         help="Unique name used for GNN checkpoints, logs, and the default W&B run name.",
     )
     parser.add_argument(
@@ -156,14 +158,10 @@ class HaloGraphICDataset(torch.utils.data.Dataset):
         obj = torch.load(gpath, map_location="cpu", weights_only=False)
 
         pos = obj["pos"].to(torch.float32)
-        x_scalar = obj["x_scalar"].to(torch.float32)
         edge_index = obj["edge_index"].to(torch.long)
 
-        x_vector = obj.get("x_vector", None)
-        if x_vector is not None:
-            x = torch.cat([x_scalar, x_vector.to(torch.float32)], dim=1)
-        else:
-            x = x_scalar
+        # Explicitly discard mass and velocity features.
+        x = torch.ones((pos.shape[0], 1), dtype=torch.float32)
 
         edge_vec = obj.get("edge_vec", None)
         edge_len = obj.get("edge_len", None)
@@ -178,8 +176,10 @@ class HaloGraphICDataset(torch.utils.data.Dataset):
             if edge_attr is not None:
                 edge_attr = edge_attr.to(torch.float32)
 
-        if x.shape != (pos.shape[0], 1) or not torch.all(x == 1):
-            raise ValueError("Position-only requires one constant feature f_i=1 per halo.")
+        if edge_attr is None or edge_attr.ndim != 2 or edge_attr.shape != (edge_index.shape[1], 4):
+            raise ValueError("Expected geometric edge attributes (E, 4): dx, dy, dz, distance.")
+        if not torch.isfinite(pos).all() or not torch.isfinite(edge_attr).all():
+            raise ValueError("Non-finite positions or edge attributes.")
 
         graph = Data(
             pos=pos,
@@ -371,6 +371,12 @@ if __name__ == "__main__":
     args = parse_args()
 
     config = get_config(args.config)
+    with open(args.config) as handle:
+        config_dict = json.load(handle)
+    if int(config.data.num_input_channels) != 17:
+        raise ValueError("Expected 17 U-Net input channels.")
+    if int(config.data.num_output_channels) != 1:
+        raise ValueError("Expected one output channel.")
 
     n_gnn_layers = int(getattr(config.model, "n_gnn_layers", 0))
 
@@ -378,16 +384,19 @@ if __name__ == "__main__":
 
     run_tag = args.run_tag
 
-    if n_gnn_layers <= 0:
+    if n_gnn_layers != 2:
         raise ValueError(
             "This is the GNN trainer, but config.model.n_gnn_layers is "
-            f"{n_gnn_layers}. Set it to a positive integer (for example 2 or 3)."
+            f"{n_gnn_layers}. This experiment requires two layers."
         )
 
     checkpoint_dir = os.path.join(
         workdir,
         f"checkpoints_{run_tag}",
     )
+
+    if not args.resume and os.path.exists(os.path.join(checkpoint_dir, "checkpoint_latest.pth")):
+        raise RuntimeError("Existing run found. Use --resume latest or a new workdir.")
 
     if is_main_process:
         os.makedirs(checkpoint_dir, exist_ok=True)
@@ -422,7 +431,7 @@ if __name__ == "__main__":
     z127_path = os.path.join(config.data.path, "quijote128_z127_train_1900.npy")
     z127_mem = np.load(z127_path, mmap_mode="r")
 
-    graphs_dir = os.path.join(config.data.path, "halo_graphs_positiononly_k8")
+    graphs_dir = os.path.join(config.data.path, "halo_graphs_mass_velocity_k8")
 
     # 1710 training simulations + 190 validation simulations.
     train_ids = range(0, 1710)
@@ -462,7 +471,7 @@ if __name__ == "__main__":
         sampler=train_sampler,
         num_workers=args.num_workers,
         pin_memory=True,
-        persistent_workers=True,
+        persistent_workers=(args.num_workers > 0),
     )
 
     validation_loader = PyGDataLoader(
@@ -471,7 +480,7 @@ if __name__ == "__main__":
         sampler=val_sampler,
         num_workers=args.num_workers,
         pin_memory=True,
-        persistent_workers=True,
+        persistent_workers=(args.num_workers > 0),
     )
 
     if is_main_process:
@@ -488,6 +497,8 @@ if __name__ == "__main__":
 
     dist.broadcast(node_in_dim_t, src=0)
     node_in_dim = int(node_in_dim_t.item())
+    if node_in_dim != 1:
+        raise ValueError("Position-only requires one constant feature.")
 
     cond_channels = int(config.data.num_input_channels) - 1
 
@@ -511,7 +522,7 @@ if __name__ == "__main__":
         use_sum=True,
         use_mean=False,
         use_logcount=False,
-        edge_dim=0,
+        edge_dim=4,
         edge_chunk=75000,
         use_layer_checkpoint=True,
         n_gnn_layers=n_gnn_layers,
@@ -549,7 +560,9 @@ if __name__ == "__main__":
 
     resume_path = resolve_resume_path(args.resume, checkpoint_dir)
     if resume_path is not None:
-        checkpoint = torch.load(resume_path, map_location="cpu")
+        checkpoint = torch.load(resume_path, map_location="cpu", weights_only=False)
+        if checkpoint.get("node_feature_mode") != "constant_one_matched_gnn":
+            raise ValueError("Resume requires a checkpoint from this matched experiment.")
         model.module.load_state_dict(checkpoint["model"])
         halo_encoder.module.load_state_dict(checkpoint["halo_encoder"])
         optimizer.load_state_dict(checkpoint["optimizer"])
@@ -665,6 +678,11 @@ if __name__ == "__main__":
                 n_gnn_layers=n_gnn_layers,
                 wandb_run_id=wandb_run_id,
                 run_tag=run_tag,
+                node_feature_mode="constant_one_matched_gnn",
+                node_in_dim=1,
+                edge_dim=4,
+                use_logcount=False,
+                config=config_dict,
             )
 
             atomic_torch_save(
