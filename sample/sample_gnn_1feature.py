@@ -11,13 +11,9 @@ from tqdm import tqdm
 from torch_geometric.data import Data
 from torch_ema import ExponentialMovingAverage
 
-import sys as _sys
-from pathlib import Path as _Path
-_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
-
 from models.utils import get_config
 from models.model import UNet3DModel
-from models.halo_condition_mlp import HaloConditionEncoder
+from models.halo_condition_gnn import HaloConditionEncoder
 
 
 task_id = int(sys.argv[1])
@@ -25,7 +21,7 @@ graph_dir = str(sys.argv[2])
 out_dir = str(sys.argv[3])
 ckpt_path = str(sys.argv[4])
 sampler = str(sys.argv[5]).lower() if len(sys.argv) > 5 else "euler"
-steps = int(sys.argv[6]) if len(sys.argv) > 6 else 100
+steps = int(sys.argv[6]) if len(sys.argv) > 6 else 50
 # Optional arguments let you sample one chosen validation simulation without
 # editing the script: ... euler 50 1710 10
 obs_selector = sys.argv[7] if len(sys.argv) > 7 else None
@@ -40,9 +36,9 @@ DEVICE = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
 os.makedirs(out_dir, exist_ok=True)
 
 n_gnn_layers = int(getattr(config.model, "n_gnn_layers", 0))
-if n_gnn_layers <= 0:
+if n_gnn_layers != 2:
     raise ValueError(
-        "This is the GNN sampler, but config.model.n_gnn_layers must be positive."
+        "This is the GNN sampler, but config.model.n_gnn_layers must equal 2."
     )
 
 
@@ -50,7 +46,7 @@ print("Checkpoint:", ckpt_path)
 print("n_gnn_layers:", n_gnn_layers)
 print("EMA: enabled for UNet")
 print("Condition noise: disabled during sampling")
-print(('Euler: t=(i+0.5)/steps; dt=1/steps' if sampler == "euler" else 'Heun: t0=max(i/steps,float32_eps), t1=(i+1)/steps; dt=1/steps'))
+print("Time grid: midpoint t=(i+0.5)/steps")
 
 
 # ----------------- Sampling settings -----------------
@@ -88,7 +84,7 @@ elif "bsq" in graph_dir.lower() or "bsq" in out_dir.lower():
         graph_files = [os.path.join(graph_dir, f"sim{sim_id:04d}.pt") for sim_id in obs_ids]
 
 elif "fiducial" in graph_dir.lower() or "fiducial" in out_dir.lower():
-    obs_ids = list(range(10))
+    obs_ids = [0, 1, 2, 3, 10, 20, 30, 100, 200, 300]
 
     if "processed/halo_graphs" in graph_dir:
         graph_files = [os.path.join(graph_dir, f"sim{sim_id}.pt") for sim_id in obs_ids]
@@ -127,20 +123,11 @@ obj0 = torch.load(graph_files[0], map_location="cpu", weights_only=False)
 if not isinstance(obj0, dict):
     raise TypeError(f"Expected dict in {graph_files[0]}, got {type(obj0)}")
 
-for k in ["pos", "x_scalar", "edge_index"]:
+for k in ["pos", "edge_index"]:
     if k not in obj0:
         raise KeyError(f"Missing key '{k}' in {graph_files[0]}. keys={list(obj0.keys())}")
 
-x_scalar0 = obj0["x_scalar"].to(torch.float32)
-x_vector0 = obj0.get("x_vector", None)
-
-if x_vector0 is not None:
-    x_vector0 = x_vector0.to(torch.float32)
-
-x0 = torch.cat([x_scalar0, x_vector0], dim=1) if x_vector0 is not None else x_scalar0
-if x0.ndim != 2 or x0.shape[1] != 1 or not torch.all(x0 == 1):
-    raise ValueError("Position-only requires constant node features f_i=1.")
-node_in_dim = int(x0.shape[1])
+node_in_dim = 1
 
 
 # ----------------- Build models -----------------
@@ -154,7 +141,7 @@ halo_encoder = HaloConditionEncoder(
     use_sum=True,
     use_mean=False,
     use_logcount=False,
-    edge_dim=0,
+    edge_dim=4,
     edge_chunk=75000,
     use_layer_checkpoint=True,
     n_gnn_layers=n_gnn_layers,
@@ -205,17 +192,13 @@ def load_graph(graph_pt: str) -> Data:
     if not isinstance(obj, dict):
         raise TypeError(f"Expected dict in {graph_pt}, got {type(obj)}")
 
-    for k in ["pos", "x_scalar", "edge_index"]:
+    for k in ["pos", "edge_index"]:
         if k not in obj:
             raise KeyError(f"Missing key '{k}' in {graph_pt}. keys={list(obj.keys())}")
 
     pos = obj["pos"].to(torch.float32)
-    x_scalar = obj["x_scalar"].to(torch.float32)
     edge_index = obj["edge_index"].to(torch.long)
 
-    x_vector = obj.get("x_vector", None)
-    if x_vector is not None:
-        x_vector = x_vector.to(torch.float32)
 
     edge_vec = obj.get("edge_vec", None)
     edge_len = obj.get("edge_len", None)
@@ -231,10 +214,11 @@ def load_graph(graph_pt: str) -> Data:
         if edge_attr is not None:
             edge_attr = edge_attr.to(torch.float32)
 
-    x = torch.cat([x_scalar, x_vector], dim=1) if x_vector is not None else x_scalar
-
-    if x.shape != (pos.shape[0], 1) or not torch.all(x == 1):
-        raise ValueError("Position-only requires one constant feature f_i=1 per halo.")
+    if edge_attr is None or edge_attr.shape != (edge_index.shape[1], 4):
+        raise ValueError("Expected geometric edge attributes (E, 4): dx, dy, dz, distance.")
+    if not torch.isfinite(pos).all() or not torch.isfinite(edge_attr).all():
+        raise ValueError("Non-finite positions or edge attributes.")
+    x = torch.ones((pos.shape[0], 1), dtype=torch.float32)
 
     graph = Data(
         pos=pos,
@@ -255,7 +239,7 @@ def build_cond_grid(graph: Data, B: int):
             dtype=torch.long,
         )
 
-    with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=(DEVICE.type == "cuda")):
+    with torch.amp.autocast("cuda", dtype=torch.bfloat16):
         cond = halo_encoder(graph)
 
     if cond.shape[1] != cond_channels:
@@ -291,7 +275,7 @@ def v_theta(x, t, cond):
             f"UNet expects {expected_c} channels, got {inp.shape[1]}"
         )
 
-    with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=(DEVICE.type == "cuda")):
+    with torch.amp.autocast("cuda", dtype=torch.bfloat16):
         return model(inp, t_vec)
 
 
@@ -301,10 +285,11 @@ def euler_step(x, t, dt, cond):
 
 
 @torch.no_grad()
-def heun_step(x, t0, t1, dt, cond):
-    k1 = v_theta(x, t0, cond)
+def heun_step(x, t, dt, cond):
+    k1 = v_theta(x, t, cond)
     x_pred = x + dt * k1
-    k2 = v_theta(x_pred, t1, cond)
+    t_next = min(float(t) + float(dt), 1.0)
+    k2 = v_theta(x_pred, t_next, cond)
     return x + 0.5 * dt * (k1 + k2)
 
 
@@ -323,7 +308,7 @@ def save_metadata(path, obs_ids, sampler, steps, samples_per_obs, sample_batch, 
         "ema_used": True,
         "ema_scope": "UNet only, same as old sampling code",
         "condition_noise_used": False,
-        "time_grid": ('Euler: t=(i+0.5)/steps; dt=1/steps' if sampler == "euler" else 'Heun: t0=max(i/steps,float32_eps), t1=(i+1)/steps; dt=1/steps'),
+        "time_grid": "t=(i+0.5)/steps, t_next=min(t+dt,1.0)",
     }
 
     with open(path, "w") as f:
@@ -376,10 +361,7 @@ with torch.no_grad(), ema.average_parameters():
                 if sampler == "euler":
                     x = euler_step(x, t, dt, cond_grid)
                 else:
-                    t0 = max(i / float(steps), float(np.finfo(np.float32).eps))
-                    t1 = (i + 1) / float(steps)
-                    t = t0
-                    x = heun_step(x, t0, t1, dt, cond_grid)
+                    x = heun_step(x, t, dt, cond_grid)
 
                 if not torch.isfinite(x).all():
                     raise RuntimeError(
