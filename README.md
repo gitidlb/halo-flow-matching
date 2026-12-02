@@ -39,7 +39,7 @@ in the component ablation study (Table 4).
 | Method | Halo information | Checkpoint |
 |---|---|---|
 | CIC–CFM | Positions, mass and velocity | `checkpoints/checkpoint_cic_5ch.pth` |
-| CIC–CFM (Fair16 post-noise) | Positions, mass and velocity | `checkpoints/checkpoint_cic_fair16.pth` |
+| CIC–CFM (Fair16) | Positions, mass and velocity | `checkpoints/checkpoint_cic_fair16.pth` |
 | CIC–CFM | Positions and mass | `checkpoints/checkpoint_cic_massonly.pth` |
 | CIC–CFM | Positions only | `checkpoints/checkpoint_cic_1ch.pth` |
 | MLP–CFM | Positions, mass and velocity | `checkpoints/checkpoint_mlp_5feature.pth` |
