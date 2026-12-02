@@ -38,15 +38,16 @@ in the component ablation study (Table 4).
 
 | Method | Halo information | Checkpoint |
 |---|---|---|
-| CIC–CFM | Positions, mass and velocity | `checkpoints/cic/checkpoint_best.pth` |
-| CIC–CFM | Positions and mass | `checkpoints/cic_massonly/checkpoint_best.pth` |
-| CIC–CFM | Positions only | `checkpoints/cic_position_only/checkpoint_best.pth` |
-| MLP–CFM | Positions, mass and velocity | `checkpoints/mlp/checkpoint_best.pth` |
-| MLP–CFM | Positions and mass | `checkpoints/mlp_massonly/checkpoint_best.pth` |
-| MLP–CFM | Positions only | `checkpoints/mlp_position_only/checkpoint_best.pth` |
-| GNN–CFM | Positions, mass and velocity | `checkpoints/gnn/checkpoint_best.pth` |
-| GNN–CFM | Positions and mass | `checkpoints/gnn_massonly/checkpoint_best.pth` |
-| GNN–CFM | Positions only | `checkpoints/gnn_position_only/checkpoint_best.pth` |
+| CIC–CFM | Positions, mass and velocity | `checkpoints/checkpoint_cic_5ch.pth` |
+| CIC–CFM (Fair16 post-noise) | Positions, mass and velocity | `checkpoints/checkpoint_cic_fair16.pth` |
+| CIC–CFM | Positions and mass | `checkpoints/checkpoint_cic_massonly.pth` |
+| CIC–CFM | Positions only | `checkpoints/checkpoint_cic_1ch.pth` |
+| MLP–CFM | Positions, mass and velocity | `checkpoints/checkpoint_mlp_5feature.pth` |
+| MLP–CFM | Positions and mass | `checkpoints/checkpoint_mlp_massonly.pth` |
+| MLP–CFM | Positions only | `checkpoints/checkpoint_mlp_1feature.pth` |
+| GNN–CFM | Positions, mass and velocity | `checkpoints/checkpoint_gnn_5feature.pth` |
+| GNN–CFM | Positions and mass | `checkpoints/checkpoint_gnn_massonly.pth` |
+| GNN–CFM | Positions only | `checkpoints/checkpoint_gnn_1feature.pth` |
 
 
 ## Repository structure
