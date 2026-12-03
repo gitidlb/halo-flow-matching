@@ -1,0 +1,18 @@
+Table-ready mean ± std across observations
+Each observation is averaged over its generated samples first.
+Std is computed across observations using ddof=1.
+==========================================================
+
+mean_ck_k<=0.1: 0.994 ± 0.006
+mean_ck_k<=0.2: 0.955 ± 0.034
+mean_ck_k<=0.3: 0.867 ± 0.064
+mean_ck_before_nyquist: 0.748 ± 0.075
+pk_err_k<=0.1: 0.019 ± 0.013
+pk_err_k<=0.2: 0.018 ± 0.012
+pk_err_k<=0.3: 0.018 ± 0.010
+pk_err_before_nyquist: 0.018 ± 0.010
+tk_err_k<=0.1: 0.010 ± 0.007
+tk_err_k<=0.2: 0.009 ± 0.006
+tk_err_k<=0.3: 0.009 ± 0.005
+tk_err_before_nyquist: 0.009 ± 0.005
+mean_vrmse: 0.707 ± 0.048
