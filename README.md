@@ -54,9 +54,10 @@ in the component ablation study (Table 4).
 
 ```text
 .
+├── checkpoints/      # Checkpoints correspond to the conditioning variants
 ├── configs/          # CIC, MLP and GNN configurations
 ├── models/           # 3D U-Net, layers and halo encoders
-├── preprocessing/   # IC fields, five-channel CIC grids and halo graphs
+├── preprocessing/    # IC fields, five-channel CIC grids and halo graphs
 ├── train/            # Training entry points for the three models
 ├── sample/           # Reconstruction sampling entry points
 ├── evaluation/       # Metrics, summary tables and statistical plots
