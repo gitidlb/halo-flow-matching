@@ -24,17 +24,17 @@ All dependencies are included. `requirements.txt` is for reference only.
 
 ```text
 .
-├── checkpoints/      # Checkpoints correspond to the conditioning variants
-├── configs/          # CIC, MLP and GNN configurations
-├── models/           # 3D U-Net, layers and halo encoders
-├── preprocessing/    # IC fields, five-channel CIC grids and halo graphs
-├── train/            # Training entry points for the three models
-├── sample/           # Reconstruction sampling entry points
-├── evaluation/       # Metrics, summary tables and statistical plots
-├── figures/          # 2D reconstructions and signed/absolute error maps
+├── checkpoints/      # Model checkpoints for each conditioning variant
+├── configs/          # Configuration files for CIC, MLP, and GNN models
+├── models/           # 3D U-Net, layers, and halo encoders
+├── preprocessing/    # Scripts for preparing IC fields, five-channel CIC grids, and halo graphs
+├── train/            # Training scripts for CIC, MLP, and GNN models
+├── sample/           # Scripts for sampling reconstructions
+├── evaluation/       # Scripts for computing metrics and generating summary tables and plots
+├── figures/          # Scripts for plotting 2D reconstructions and signed and absolute error maps
 ├── results/
-│   ├── tables/       # Numerical reference results and plotting inputs
-│   └── figures/      # Reference PDF and PNG figures
+│   ├── tables/       # Numerical reference results and data used to generate plots
+│   └── figures/      # Reference figures in PDF and PNG formats
 ├── environment.yml
 └── requirements.txt
 ```
