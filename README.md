@@ -4,6 +4,8 @@ Code accompanying **“Reconstructing the Early Universe from Sparse Tracers wit
 
 HaloFM uses conditional flow matching to reconstruct cosmological initial density fields from redshift-space halo catalogs. The paper compares a cloud-in-cell (CIC) grid baseline with learned per-halo MLP and GNN encoders coupled to a 3D U-Net. The released models operate on a 128³ grid in a 1,000 h⁻¹ Mpc box; evaluation is performed in standardized target space.
 
+
+
 ## Environment
 
 Requires Linux x86_64 and a compatible NVIDIA driver.
@@ -15,6 +17,27 @@ conda activate halofm
 ```
 
 All dependencies are included. `requirements.txt` is for reference only.
+
+
+
+## Repository structure
+
+```text
+.
+├── checkpoints/      # Checkpoints correspond to the conditioning variants
+├── configs/          # CIC, MLP and GNN configurations
+├── models/           # 3D U-Net, layers and halo encoders
+├── preprocessing/    # IC fields, five-channel CIC grids and halo graphs
+├── train/            # Training entry points for the three models
+├── sample/           # Reconstruction sampling entry points
+├── evaluation/       # Metrics, summary tables and statistical plots
+├── figures/          # 2D reconstructions and signed/absolute error maps
+├── results/
+│   ├── tables/       # Numerical reference results and plotting inputs
+│   └── figures/      # Reference PDF and PNG figures
+├── environment.yml
+└── requirements.txt
+```
 
 
 ## Downloading pretrained checkpoints
@@ -50,24 +73,6 @@ in the component ablation study (Table 4).
 | GNN–CFM | Positions only | `checkpoints/checkpoint_gnn_1feature.pth` |
 
 
-## Repository structure
-
-```text
-.
-├── checkpoints/      # Checkpoints correspond to the conditioning variants
-├── configs/          # CIC, MLP and GNN configurations
-├── models/           # 3D U-Net, layers and halo encoders
-├── preprocessing/    # IC fields, five-channel CIC grids and halo graphs
-├── train/            # Training entry points for the three models
-├── sample/           # Reconstruction sampling entry points
-├── evaluation/       # Metrics, summary tables and statistical plots
-├── figures/          # 2D reconstructions and signed/absolute error maps
-├── results/
-│   ├── tables/       # Numerical reference results and plotting inputs
-│   └── figures/      # Reference PDF and PNG figures
-├── environment.yml
-└── requirements.txt
-```
 
 ## Dataset
 
