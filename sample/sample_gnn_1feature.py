@@ -2,6 +2,8 @@
 import os
 import sys
 import json
+from pathlib import Path
+
 import numpy as np
 
 os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
@@ -10,6 +12,8 @@ import torch
 from tqdm import tqdm
 from torch_geometric.data import Data
 from torch_ema import ExponentialMovingAverage
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from models.utils import get_config
 from models.model import UNet3DModel
