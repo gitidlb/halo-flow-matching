@@ -180,10 +180,10 @@ python evaluation/evaluate_samplewise_spectra.py \
 If `output_dir` is omitted, results are saved to
 `<sampling_dir>/evaluation_samplewise`.
 
-`evaluate_lh_posterior_mean.py`, `evaluate_lh_fourier_wedges.py`,
-and `evaluate_lh_ranks_crps.py` import a sibling module.
-Run them directly using `python evaluation/<script_name>.py`
-rather than `python -m evaluation.<script_name>`.
+`evaluate_lh_posterior_mean.py` and `evaluate_lh_fourier_wedges.py`
+import a sibling module. Run them directly using
+`python evaluation/<script_name>.py` rather than
+`python -m evaluation.<script_name>`.
 
 Relative input and output paths are resolved from the current
 working directory.
