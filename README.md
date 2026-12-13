@@ -97,7 +97,7 @@ and 1900–1999 for testing. The same split is used for all three models.
 |---|---|
 | CIC–CFM | Five grid channels: count and mass overdensity, and three mean velocity components |
 | MLP–CFM | Per-halo log mass and three velocity components, with positions used for grid deposition |
-| GNN–CFM | The same halo features, with a periodic k-nearest-neighbor graph (k=8) |
+| GNN–CFM | The same halo features, with a periodic k-nearest-neighbor graph |
 
 
 ### Preprocessing settings
