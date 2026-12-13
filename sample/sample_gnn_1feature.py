@@ -21,7 +21,7 @@ graph_dir = str(sys.argv[2])
 out_dir = str(sys.argv[3])
 ckpt_path = str(sys.argv[4])
 sampler = str(sys.argv[5]).lower() if len(sys.argv) > 5 else "euler"
-steps = int(sys.argv[6]) if len(sys.argv) > 6 else 50
+steps = int(sys.argv[6]) if len(sys.argv) > 6 else 100
 # Optional arguments let you sample one chosen validation simulation without
 # editing the script: ... euler 50 1710 10
 obs_selector = sys.argv[7] if len(sys.argv) > 7 else None
